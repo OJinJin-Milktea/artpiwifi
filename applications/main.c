@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2006-2022, RT-Thread Development Team
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Change Logs:
+ * Date           Author       Notes
+ * 2021-03-17     supperthomas first version
+ */
+
+#include <rtthread.h>
+#include <board.h>
+#include "ledtest.h"
+
+#ifdef RT_USING_WIFI
+extern void wlan_autoconnect_init(void);
+#endif
+
+int main(void)
+{
+    /* set LED0 pin mode to output */
+
+#ifdef RT_USING_WIFI
+    /* init Wi-Fi auto connect feature */
+    wlan_autoconnect_init();
+    /* enable auto reconnect on WLAN device */
+    rt_wlan_config_autoreconnect(RT_TRUE);
+#endif
+
+    while (1)
+    {
+        rt_thread_mdelay(1);
+    }
+}
+
+#include "stm32h7xx.h"
+static int vtor_config(void)
+{
+    /* Vector Table Relocation in Internal QSPI_FLASH */
+    SCB->VTOR = QSPI_BASE;
+    return 0;
+}
+INIT_BOARD_EXPORT(vtor_config);
